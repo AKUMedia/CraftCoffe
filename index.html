@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CraftCoffee — спешелти кофе, церемониальная матча и уют для ваших идей</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons (UMD build exposes the global `lucide`) -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+
+  <!-- Progressive enhancement flag: only hide reveal elements if JS is alive -->
+  <script>document.documentElement.classList.add('js');</script>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream:  '#FDFBF7',
+            coffee: '#8C7A6B',
+            powder: '#F5E6E1',
+            ink:    '#2C2520',
+            matcha: '#9CAF88',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'serif'],
+            sans:  ['"DM Sans"', 'sans-serif'],
+          },
+          letterSpacing: { tightish: '-0.02em' },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    html { -webkit-font-smoothing: antialiased; }
+    html, body { overflow-x: hidden; max-width: 100%; }
+    body { background-color: #FDFBF7; }
+    h1, h2, h3, p { overflow-wrap: break-word; }
+
+    /* Subtle paper grain */
+    .grain::before {
+      content: "";
+      position: fixed; inset: 0; pointer-events: none; z-index: 1; opacity: 0.035;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Entrance animation */
+    @keyframes rise { from { opacity:0; transform:translateY(24px);} to {opacity:1; transform:translateY(0);} }
+    .rise { opacity:0; animation: rise .9s cubic-bezier(.16,1,.3,1) forwards; }
+    .d1{animation-delay:.05s}.d2{animation-delay:.18s}.d3{animation-delay:.31s}.d4{animation-delay:.44s}.d5{animation-delay:.57s}
+
+    @keyframes floaty { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+    .floaty { animation: floaty 5s ease-in-out infinite; }
+    .floaty.slow { animation-duration: 7s; }
+
+    /* Scroll reveal — only hidden when JS is confirmed running (.js on <html>) */
+    .js .reveal { opacity:0; transform:translateY(36px); transition: opacity .8s cubic-bezier(.16,1,.3,1), transform .8s cubic-bezier(.16,1,.3,1); }
+    .js .reveal.in { opacity:1; transform:none; }
+
+    /* Card lift */
+    .card { transition: transform .5s cubic-bezier(.16,1,.3,1), box-shadow .5s ease; }
+    .card:hover { transform: translateY(-8px); box-shadow: 0 30px 50px -28px rgba(44,37,32,.35); }
+    .card img { transition: transform 1.1s cubic-bezier(.16,1,.3,1), filter .6s ease; }
+    .card:hover img { transform: scale(1.07); filter: saturate(1.08); }
+
+    .gallery-item img { transition: transform 1.2s cubic-bezier(.16,1,.3,1), filter .6s ease; }
+    .gallery-item:hover img { transform: scale(1.08); filter: saturate(1.06); }
+
+    .underline-hover { position: relative; }
+    .underline-hover::after { content:""; position:absolute; left:0; bottom:-4px; height:1px; width:0; background:#2C2520; transition: width .4s cubic-bezier(.16,1,.3,1); }
+    .underline-hover:hover::after { width:100%; }
+
+    .btn-fill { transition: background-color .4s ease, color .4s ease, transform .3s ease, box-shadow .4s ease; }
+    .btn-fill:hover { transform: translateY(-2px); box-shadow: 0 14px 30px -14px rgba(44,37,32,.45); }
+
+    /* Marquee for instagram strip */
+    @keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+    .marquee { display:flex; width:max-content; animation: marquee 34s linear infinite; }
+    .marquee:hover { animation-play-state: paused; }
+
+    ::selection { background:#F5E6E1; color:#2C2520; }
+  </style>
+</head>
+
+<body class="font-sans text-ink antialiased grain">
+
+  <!-- ============ HEADER ============ -->
+  <header id="top" class="fixed top-0 inset-x-0 z-50 transition-all duration-500" data-header>
+    <div class="mx-auto max-w-7xl px-6 md:px-10">
+      <nav class="flex items-center justify-between py-5">
+        <a href="#top" class="font-serif text-2xl md:text-[26px] tracking-tightish text-ink">
+          Craft<span class="italic text-coffee">Coffee</span>
+        </a>
+
+        <ul class="hidden md:flex items-center gap-9 text-[15px] text-ink/80">
+          <li><a href="#menu"    class="underline-hover hover:text-ink transition">Меню</a></li>
+          <li><a href="#about"   class="underline-hover hover:text-ink transition">О нас</a></li>
+          <li><a href="#reviews" class="underline-hover hover:text-ink transition">Отзывы</a></li>
+          <li><a href="#gallery" class="underline-hover hover:text-ink transition">Галерея</a></li>
+          <li><a href="#contact" class="underline-hover hover:text-ink transition">Контакты</a></li>
+        </ul>
+
+        <a href="#contact" class="hidden md:inline-flex items-center gap-2 btn-fill rounded-full bg-ink px-6 py-3 text-sm text-cream hover:bg-coffee">
+          <i data-lucide="calendar-heart" class="w-4 h-4"></i> Забронировать
+        </a>
+
+        <button id="burger" class="md:hidden text-ink" aria-label="Меню"><i data-lucide="menu" class="w-7 h-7"></i></button>
+      </nav>
+    </div>
+
+    <div id="mobileMenu" class="md:hidden hidden bg-cream/95 backdrop-blur-md border-t border-ink/5">
+      <ul class="flex flex-col px-6 py-4 text-base text-ink/85">
+        <li><a href="#menu"    class="block py-3 border-b border-ink/5">Меню</a></li>
+        <li><a href="#about"   class="block py-3 border-b border-ink/5">О нас</a></li>
+        <li><a href="#reviews" class="block py-3 border-b border-ink/5">Отзывы</a></li>
+        <li><a href="#gallery" class="block py-3 border-b border-ink/5">Галерея</a></li>
+        <li><a href="#contact" class="block py-3">Контакты</a></li>
+        <li class="pt-4"><a href="#contact" class="inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-sm text-cream">Забронировать</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- ============ HERO ============ -->
+  <section class="relative pt-36 md:pt-44 pb-20 md:pb-28 overflow-hidden">
+    <div class="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-powder blur-3xl opacity-60"></div>
+    <div class="pointer-events-none absolute top-40 right-0 w-80 h-80 rounded-full bg-matcha/15 blur-3xl"></div>
+
+    <div class="relative mx-auto max-w-7xl px-6 md:px-10 grid lg:grid-cols-2 gap-14 lg:gap-10 items-center">
+      <div>
+        <span class="rise d1 inline-flex items-center gap-2 rounded-full bg-powder px-4 py-2 text-xs uppercase tracking-[0.2em] text-coffee">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Specialty · Matcha · Bakery
+        </span>
+
+        <h1 class="rise d2 mt-7 font-serif text-[2.7rem] leading-[1.05] sm:text-6xl md:text-[4.2rem] tracking-tightish text-ink">
+          Завтраки весь день, спешелти кофе и&nbsp;<span class="italic text-coffee">уют</span> для ваших идей
+        </h1>
+
+        <p class="rise d3 mt-7 max-w-md text-lg leading-relaxed text-ink/70">
+          Dog-friendly бистро в&nbsp;сердце города. Спешелти 100% арабика, церемониальная матча из&nbsp;Киото, свежая выпечка каждое утро — и&nbsp;свободная розетка у&nbsp;каждого столика. Приходите с&nbsp;ноутбуком, любимцем и&nbsp;вдохновением.
+        </p>
+
+        <div class="rise d4 mt-9 flex flex-wrap items-center gap-4">
+          <a href="#menu" class="btn-fill inline-flex items-center gap-2 rounded-full bg-ink px-7 py-4 text-sm text-cream hover:bg-coffee">
+            Смотреть меню <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+          <a href="#contact" class="btn-fill inline-flex items-center gap-2 rounded-full border border-ink/20 px-7 py-4 text-sm text-ink hover:bg-powder">
+            <i data-lucide="map-pin" class="w-4 h-4"></i> Как нас найти
+          </a>
+        </div>
+
+        <div class="rise d5 mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-ink/55">
+          <span class="flex items-center gap-2"><i data-lucide="dog" class="w-4 h-4 text-coffee"></i> Dog friendly</span>
+          <span class="flex items-center gap-2"><i data-lucide="wifi" class="w-4 h-4 text-coffee"></i> Быстрый Wi-Fi</span>
+          <span class="flex items-center gap-2"><i data-lucide="plug-zap" class="w-4 h-4 text-coffee"></i> Розетки у столиков</span>
+          <span class="flex items-center gap-2"><i data-lucide="laptop" class="w-4 h-4 text-coffee"></i> Work-friendly</span>
+        </div>
+      </div>
+
+      <div class="rise d3 relative">
+        <div class="relative mx-auto max-w-md lg:max-w-none">
+          <img
+            src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=900&q=80"
+            alt="Светлый интерьер кофейни, гости с ноутбуками за чашкой кофе"
+            loading="eager"
+            class="w-full h-[460px] md:h-[600px] object-cover rounded-[2.5rem] shadow-2xl shadow-ink/20" />
+
+          <div class="floaty absolute -bottom-6 -left-4 md:-left-8 bg-cream rounded-2xl shadow-xl shadow-ink/10 px-5 py-4 flex items-center gap-3">
+            <div class="w-11 h-11 rounded-full bg-powder grid place-items-center"><i data-lucide="coffee" class="w-5 h-5 text-coffee"></i></div>
+            <div class="leading-tight">
+              <p class="font-serif text-lg text-ink">4.9 ★</p>
+              <p class="text-xs text-ink/55">2 400+ отзывов</p>
+            </div>
+          </div>
+
+          <div class="floaty slow absolute -top-5 right-2 md:-right-6 bg-ink text-cream rounded-2xl px-5 py-3 shadow-xl">
+            <p class="font-serif italic text-lg">с 8:00</p>
+            <p class="text-[11px] uppercase tracking-widest text-cream/60">каждый день</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ABOUT ============ -->
+  <section id="about" class="py-24 md:py-32">
+    <div class="mx-auto max-w-4xl px-6 md:px-10 text-center reveal">
+      <span class="text-xs uppercase tracking-[0.25em] text-coffee">О нас</span>
+      <h2 class="mt-5 font-serif text-4xl md:text-5xl leading-tight tracking-tightish text-ink">
+        Место, где <span class="italic text-coffee">медленное утро</span> превращается в&nbsp;продуктивный день
+      </h2>
+      <p class="mt-7 text-lg leading-relaxed text-ink/65">
+        Мы работаем только со&nbsp;спешелти-зерном 100% арабики, обжариваем его небольшими партиями и&nbsp;завариваем церемониальную матчу из&nbsp;Киото — ту&nbsp;самую, насыщенно-зелёную, с&nbsp;мягкой умами-сладостью. Печём круассаны на&nbsp;настоящем сливочном масле, наливаем фильтр на&nbsp;воронке V60 и&nbsp;следим, чтобы у&nbsp;каждого столика была свободная розетка и&nbsp;по-настоящему быстрый Wi-Fi. CraftCoffee — это про вкус без компромиссов, тёплый свет, светлое дерево и&nbsp;людей, которые рады вашим дедлайнам, идеям и&nbsp;вашему хвостатому другу.
+      </p>
+    </div>
+
+    <!-- Stats band -->
+    <div class="mx-auto max-w-5xl px-6 md:px-10 mt-16 md:mt-20 reveal">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-px overflow-hidden rounded-3xl bg-ink/10 border border-ink/10">
+        <div class="bg-cream px-6 py-10 sm:py-14 text-center">
+          <p class="font-serif text-5xl md:text-6xl tracking-tightish text-coffee">2018</p>
+          <p class="mt-4 text-sm leading-relaxed text-ink/60">Создаём атмосферу с&nbsp;первой чашки — и&nbsp;с&nbsp;каждым годом только бережнее к&nbsp;деталям.</p>
+        </div>
+        <div class="bg-cream px-6 py-10 sm:py-14 text-center">
+          <p class="font-serif text-5xl md:text-6xl tracking-tightish text-coffee">15 точек</p>
+          <p class="mt-4 text-sm leading-relaxed text-ink/60">Уютные эстетичные пространства по&nbsp;всей России — и&nbsp;каждое со&nbsp;своим характером.</p>
+        </div>
+        <div class="bg-cream px-6 py-10 sm:py-14 text-center">
+          <p class="font-serif text-5xl md:text-6xl tracking-tightish text-coffee">5 000 000+</p>
+          <p class="mt-4 text-sm leading-relaxed text-ink/60">Счастливых гостей, которые нашли здесь своё «третье место» между домом и&nbsp;работой.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="mx-auto max-w-6xl px-6 md:px-10 mt-16 grid grid-cols-1 sm:grid-cols-3 gap-8">
+      <div class="reveal text-center px-6 py-10 rounded-3xl bg-white/60 border border-ink/5 card">
+        <div class="mx-auto w-14 h-14 rounded-2xl bg-powder grid place-items-center"><i data-lucide="croissant" class="w-7 h-7 text-coffee"></i></div>
+        <h3 class="mt-6 font-serif text-xl text-ink">Свежая выпечка</h3>
+        <p class="mt-3 text-sm leading-relaxed text-ink/60">Печём с&nbsp;5&nbsp;утра. Слоёные круассаны, тарты и&nbsp;булочки с&nbsp;корицей — на&nbsp;витрине ещё тёплыми.</p>
+      </div>
+      <div class="reveal text-center px-6 py-10 rounded-3xl bg-white/60 border border-ink/5 card" style="transition-delay:.1s">
+        <div class="mx-auto w-14 h-14 rounded-2xl bg-powder grid place-items-center"><i data-lucide="laptop-minimal" class="w-7 h-7 text-coffee"></i></div>
+        <h3 class="mt-6 font-serif text-xl text-ink">Атмосфера для работы</h3>
+        <p class="mt-3 text-sm leading-relaxed text-ink/60">Розетка у&nbsp;каждого столика, быстрый Wi-Fi, мягкий lo-fi плейлист и&nbsp;никто не&nbsp;торопит с&nbsp;заказом.</p>
+      </div>
+      <div class="reveal text-center px-6 py-10 rounded-3xl bg-white/60 border border-ink/5 card" style="transition-delay:.2s">
+        <div class="mx-auto w-14 h-14 rounded-2xl bg-powder grid place-items-center"><i data-lucide="dog" class="w-7 h-7 text-coffee"></i></div>
+        <h3 class="mt-6 font-serif text-xl text-ink">Dog Friendly</h3>
+        <p class="mt-3 text-sm leading-relaxed text-ink/60">Миска с&nbsp;водой и&nbsp;органическое лакомство для вашего питомца всегда наготове у&nbsp;входа.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MENU ============ -->
+  <section id="menu" class="py-24 md:py-32 bg-powder/40">
+    <div class="mx-auto max-w-7xl px-6 md:px-10">
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6 reveal">
+        <div>
+          <span class="text-xs uppercase tracking-[0.25em] text-coffee">Меню</span>
+          <h2 class="mt-4 font-serif text-4xl md:text-5xl tracking-tightish text-ink">Любимые позиции</h2>
+        </div>
+        <p class="max-w-sm text-ink/60">Небольшое, но&nbsp;продуманное меню. Каждая позиция — отдельная история вкуса и&nbsp;текстуры.</p>
+      </div>
+
+      <div class="mt-14 grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+
+        <article class="card reveal group rounded-3xl bg-cream overflow-hidden border border-ink/5">
+          <div class="overflow-hidden h-56"><img src="https://images.unsplash.com/photo-1536256263959-770b48d82b0a?auto=format&fit=crop&w=700&q=80" alt="Эстетичный зелёный матча-латте" loading="lazy" class="w-full h-full object-cover" /></div>
+          <div class="p-6">
+            <div class="flex items-baseline justify-between gap-3"><h3 class="font-serif text-xl text-ink">Эстетичный Матча-Латте</h3><span class="font-serif text-coffee whitespace-nowrap">390 ₽</span></div>
+            <p class="mt-2 text-sm leading-relaxed text-ink/55">Церемониальная матча из&nbsp;Киото, взбитая венчиком до&nbsp;нефритовой пены, на&nbsp;тёплом овсяном или&nbsp;цельном молоке. Мягкая умами без&nbsp;горечи.</p>
+          </div>
+        </article>
+
+        <article class="card reveal group rounded-3xl bg-cream overflow-hidden border border-ink/5" style="transition-delay:.08s">
+          <div class="overflow-hidden h-56"><img src="https://images.unsplash.com/photo-1623334044303-241021148842?auto=format&fit=crop&w=700&q=80" alt="Пышный миндальный круассан" loading="lazy" class="w-full h-full object-cover" /></div>
+          <div class="p-6">
+            <div class="flex items-baseline justify-between gap-3"><h3 class="font-serif text-xl text-ink">Крафтовый круассан с миндалём</h3><span class="font-serif text-coffee whitespace-nowrap">320 ₽</span></div>
+            <p class="mt-2 text-sm leading-relaxed text-ink/55">72&nbsp;часа расстойки, 27&nbsp;хрустящих слоёв, нежный крем франжипан, лепестки миндаля и&nbsp;облако сахарной пудры.</p>
+          </div>
+        </article>
+
+        <article class="card reveal group rounded-3xl bg-cream overflow-hidden border border-ink/5" style="transition-delay:.16s">
+          <div class="overflow-hidden h-56"><img src="https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=700&q=80" alt="Авокадо-тост с яйцом пашот" loading="lazy" class="w-full h-full object-cover" /></div>
+          <div class="p-6">
+            <div class="flex items-baseline justify-between gap-3"><h3 class="font-serif text-xl text-ink">Авокадо-тост на тартинке</h3><span class="font-serif text-coffee whitespace-nowrap">450 ₽</span></div>
+            <p class="mt-2 text-sm leading-relaxed text-ink/55">Хрустящая тартинка на&nbsp;закваске, спелое авокадо, нежное яйцо пашот, фета, микрозелень и&nbsp;хлопья чили.</p>
+          </div>
+        </article>
+
+        <article class="card reveal group rounded-3xl bg-cream overflow-hidden border border-ink/5">
+          <div class="overflow-hidden h-56"><img src="https://images.unsplash.com/photo-1572442388796-11668a67e53d?auto=format&fit=crop&w=700&q=80" alt="Фильтр-кофе на воронке V60" loading="lazy" class="w-full h-full object-cover" /></div>
+          <div class="p-6">
+            <div class="flex items-baseline justify-between gap-3"><h3 class="font-serif text-xl text-ink">Фильтр дня · V60</h3><span class="font-serif text-coffee whitespace-nowrap">280 ₽</span></div>
+            <p class="mt-2 text-sm leading-relaxed text-ink/55">Моносорт 100% арабики из&nbsp;ротации обжарщика. Чистая чашка с&nbsp;нотами красных ягод, цитруса и&nbsp;цветочного мёда.</p>
+          </div>
+        </article>
+
+        <article class="card reveal group rounded-3xl bg-cream overflow-hidden border border-ink/5" style="transition-delay:.08s">
+          <div class="overflow-hidden h-56"><img src="https://images.unsplash.com/photo-1572286258217-215cf8e667c9?auto=format&fit=crop&w=700&q=80" alt="Капучино с латте-арт" loading="lazy" class="w-full h-full object-cover" /></div>
+          <div class="p-6">
+            <div class="flex items-baseline justify-between gap-3"><h3 class="font-serif text-xl text-ink">Капучино с латте-арт</h3><span class="font-serif text-coffee whitespace-nowrap">290 ₽</span></div>
+            <p class="mt-2 text-sm leading-relaxed text-ink/55">Плотная шелковистая микропена, двойной эспрессо на&nbsp;фирменном бленде и&nbsp;аккуратный тюльпан от&nbsp;бариста.</p>
+          </div>
+        </article>
+
+        <article class="card reveal group rounded-3xl bg-cream overflow-hidden border border-ink/5" style="transition-delay:.16s">
+          <div class="overflow-hidden h-56"><img src="https://images.unsplash.com/photo-1524351199678-941a58a3df50?auto=format&fit=crop&w=700&q=80" alt="Баскский чизкейк" loading="lazy" class="w-full h-full object-cover" /></div>
+          <div class="p-6">
+            <div class="flex items-baseline justify-between gap-3"><h3 class="font-serif text-xl text-ink">Баскский чизкейк</h3><span class="font-serif text-coffee whitespace-nowrap">340 ₽</span></div>
+            <p class="mt-2 text-sm leading-relaxed text-ink/55">Карамелизированный «подгоревший» верх, воздушно-кремовая середина без&nbsp;муки. Идеальная пара к&nbsp;матче.</p>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ REVIEWS / INSTAGRAM ============ -->
+  <section id="reviews" class="py-24 md:py-32">
+    <div class="mx-auto max-w-7xl px-6 md:px-10">
+      <div class="text-center reveal">
+        <span class="text-xs uppercase tracking-[0.25em] text-coffee">Отзывы гостей</span>
+        <h2 class="mt-4 font-serif text-4xl md:text-5xl tracking-tightish text-ink">Что говорят в&nbsp;<span class="italic text-coffee">@craftcoffee</span></h2>
+        <p class="mt-5 max-w-xl mx-auto text-ink/60">Маленькие истории наших постоянных гостей — фрилансеров, дизайнеров и&nbsp;тех, кто приходит за&nbsp;идеальным утром.</p>
+      </div>
+
+      <div class="mt-14 grid md:grid-cols-3 gap-6">
+        <figure class="reveal card rounded-3xl bg-white/70 border border-ink/5 p-7">
+          <div class="flex gap-1 text-coffee">★★★★★</div>
+          <blockquote class="mt-4 font-serif text-lg leading-relaxed text-ink">«Лучшая матча в&nbsp;городе. Захожу за&nbsp;латте, а&nbsp;остаюсь на&nbsp;четыре часа работы — розетка под рукой, никто не&nbsp;торопит.»</blockquote>
+          <figcaption class="mt-6 flex items-center gap-3">
+            <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=120&q=80" alt="Аня" class="w-11 h-11 rounded-full object-cover" loading="lazy" />
+            <div><p class="text-sm font-medium text-ink">Аня</p><p class="text-xs text-ink/50">продуктовый дизайнер</p></div>
+          </figcaption>
+        </figure>
+
+        <figure class="reveal card rounded-3xl bg-white/70 border border-ink/5 p-7" style="transition-delay:.1s">
+          <div class="flex gap-1 text-coffee">★★★★★</div>
+          <blockquote class="mt-4 font-serif text-lg leading-relaxed text-ink">«Мой второй офис. Быстрый Wi-Fi, флэт уайт на&nbsp;спешелти и&nbsp;свет, при&nbsp;котором приятно созваниваться. Сюда хочется возвращаться.»</blockquote>
+          <figcaption class="mt-6 flex items-center gap-3">
+            <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&q=80" alt="Марк" class="w-11 h-11 rounded-full object-cover" loading="lazy" />
+            <div><p class="text-sm font-medium text-ink">Марк</p><p class="text-xs text-ink/50">backend-разработчик</p></div>
+          </figcaption>
+        </figure>
+
+        <figure class="reveal card rounded-3xl bg-white/70 border border-ink/5 p-7" style="transition-delay:.2s">
+          <div class="flex gap-1 text-coffee">★★★★★</div>
+          <blockquote class="mt-4 font-serif text-lg leading-relaxed text-ink">«Круассан, который снится по&nbsp;ночам, и&nbsp;миска воды для моего корги у&nbsp;входа. Место, куда влюбляешься с&nbsp;первого глотка 🐾»</blockquote>
+          <figcaption class="mt-6 flex items-center gap-3">
+            <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=120&q=80" alt="Лиза" class="w-11 h-11 rounded-full object-cover" loading="lazy" />
+            <div><p class="text-sm font-medium text-ink">Лиза</p><p class="text-xs text-ink/50">SMM-менеджер</p></div>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <!-- Instagram strip -->
+    <div class="mt-16 overflow-hidden reveal">
+      <div class="marquee gap-4 px-2">
+        <img src="https://images.unsplash.com/photo-1559496417-e7f25cb247f3?auto=format&fit=crop&w=300&q=80" class="w-44 h-44 object-cover rounded-2xl" alt="" loading="lazy" />
+        <img src="https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=300&q=80" class="w-44 h-44 object-cover rounded-2xl" alt="" loading="lazy" />
+        <img src="https://images.unsplash.com/photo-1495774856032-8b90bbb32b32?auto=format&fit=crop&w=300&q=80" class="w-44 h-44 object-cover rounded-2xl" alt="" loading="lazy" />
+        <img src="https://images.unsplash.com/photo-1442512595331-e89e73853f31?auto=format&fit=crop&w=300&q=80" class="w-44 h-44 object-cover rounded-2xl" alt="" loading="lazy" />
+        <img src="https://images.unsplash.com/photo-1453614512568-c4024d13c247?auto=format&fit=crop&w=300&q=80" class="w-44 h-44 object-cover rounded-2xl" alt="" loading="lazy" />
+        <img src="https://images.unsplash.com/photo-1536256263959-770b48d82b0a?auto=format&fit=crop&w=300&q=80" class="w-44 h-44 object-cover rounded-2xl" alt="" loading="lazy" />
+        <!-- duplicate set for seamless loop -->
+        <img src="https://images.unsplash.com/photo-1559496417-e7f25cb247f3?auto=format&fit=crop&w=300&q=80" class="w-44 h-44 object-cover rounded-2xl" alt="" loading="lazy" />
+        <img src="https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=300&q=80" class="w-44 h-44 object-cover rounded-2xl" alt="" loading="lazy" />
+        <img src="https://images.unsplash.com/photo-1495774856032-8b90bbb32b32?auto=format&fit=crop&w=300&q=80" class="w-44 h-44 object-cover rounded-2xl" alt="" loading="lazy" />
+        <img src="https://images.unsplash.com/photo-1442512595331-e89e73853f31?auto=format&fit=crop&w=300&q=80" class="w-44 h-44 object-cover rounded-2xl" alt="" loading="lazy" />
+        <img src="https://images.unsplash.com/photo-1453614512568-c4024d13c247?auto=format&fit=crop&w=300&q=80" class="w-44 h-44 object-cover rounded-2xl" alt="" loading="lazy" />
+        <img src="https://images.unsplash.com/photo-1536256263959-770b48d82b0a?auto=format&fit=crop&w=300&q=80" class="w-44 h-44 object-cover rounded-2xl" alt="" loading="lazy" />
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GALLERY ============ -->
+  <section id="gallery" class="py-24 md:py-32 bg-powder/40">
+    <div class="mx-auto max-w-7xl px-6 md:px-10">
+      <div class="text-center reveal">
+        <span class="text-xs uppercase tracking-[0.25em] text-coffee">Галерея</span>
+        <h2 class="mt-4 font-serif text-4xl md:text-5xl tracking-tightish text-ink">Моменты CraftCoffee</h2>
+        <p class="mt-5 max-w-xl mx-auto text-ink/60">Текстуры пенки, тёплый свет и&nbsp;маленькие ритуалы. Отмечайте нас <span class="text-coffee">@craftcoffee</span> в&nbsp;своих кадрах.</p>
+      </div>
+
+      <div class="mt-14 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 auto-rows-[150px] sm:auto-rows-[170px] md:auto-rows-[200px] gap-4 md:gap-5">
+        <div class="gallery-item reveal overflow-hidden rounded-3xl col-span-2 row-span-2">
+          <img src="https://images.unsplash.com/photo-1517256064527-09c73fc73e38?auto=format&fit=crop&w=800&q=80" alt="Руки, держащие чашку кофе" loading="lazy" class="w-full h-full object-cover" />
+        </div>
+        <div class="gallery-item reveal overflow-hidden rounded-3xl" style="transition-delay:.08s">
+          <img src="https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=600&q=80" alt="Текстура кофейной пенки крупным планом" loading="lazy" class="w-full h-full object-cover" />
+        </div>
+        <div class="gallery-item reveal overflow-hidden rounded-3xl" style="transition-delay:.16s">
+          <img src="https://images.unsplash.com/photo-1453614512568-c4024d13c247?auto=format&fit=crop&w=600&q=80" alt="Минималистичный декор кофейни" loading="lazy" class="w-full h-full object-cover" />
+        </div>
+        <div class="gallery-item reveal overflow-hidden rounded-3xl" style="transition-delay:.24s">
+          <img src="https://images.unsplash.com/photo-1559496417-e7f25cb247f3?auto=format&fit=crop&w=600&q=80" alt="Матча и свежая выпечка" loading="lazy" class="w-full h-full object-cover" />
+        </div>
+        <div class="gallery-item reveal overflow-hidden rounded-3xl" style="transition-delay:.32s">
+          <img src="https://images.unsplash.com/photo-1442512595331-e89e73853f31?auto=format&fit=crop&w=600&q=80" alt="Латте-арт в чашке" loading="lazy" class="w-full h-full object-cover" />
+        </div>
+        <div class="gallery-item reveal overflow-hidden rounded-3xl" style="transition-delay:.4s">
+          <img src="https://images.unsplash.com/photo-1495774856032-8b90bbb32b32?auto=format&fit=crop&w=600&q=80" alt="Процесс заваривания кофе" loading="lazy" class="w-full h-full object-cover" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CONTACT ============ -->
+  <section id="contact" class="py-24 md:py-32 bg-ink text-cream relative overflow-hidden">
+    <div class="pointer-events-none absolute -top-32 right-0 w-96 h-96 rounded-full bg-coffee/20 blur-3xl"></div>
+
+    <div class="relative mx-auto max-w-7xl px-6 md:px-10 grid lg:grid-cols-2 gap-14 items-center">
+      <div class="reveal">
+        <span class="text-xs uppercase tracking-[0.25em] text-powder/80">Контакты</span>
+        <h2 class="mt-5 font-serif text-4xl md:text-5xl tracking-tightish">Заходите на&nbsp;<span class="italic text-powder">чашечку</span> вдохновения</h2>
+        <p class="mt-6 max-w-md text-cream/70 leading-relaxed">Забронируйте столик заранее или&nbsp;просто загляните — для&nbsp;вас всегда найдётся уголок с&nbsp;розеткой, мягким светом и&nbsp;свежесваренным фильтром.</p>
+
+        <div class="mt-10 space-y-6">
+          <div class="flex items-start gap-4">
+            <span class="w-11 h-11 shrink-0 rounded-full bg-cream/10 grid place-items-center"><i data-lucide="map-pin" class="w-5 h-5 text-powder"></i></span>
+            <div><p class="text-sm uppercase tracking-widest text-cream/50">Адрес</p><p class="mt-1 text-lg">ул. Кофейная, 12 · 1 этаж</p></div>
+          </div>
+          <div class="flex items-start gap-4">
+            <span class="w-11 h-11 shrink-0 rounded-full bg-cream/10 grid place-items-center"><i data-lucide="clock" class="w-5 h-5 text-powder"></i></span>
+            <div><p class="text-sm uppercase tracking-widest text-cream/50">Часы работы</p><p class="mt-1 text-lg">Пн–Пт 8:00–22:00 · Сб–Вс 9:00–23:00</p></div>
+          </div>
+          <div class="flex items-start gap-4">
+            <span class="w-11 h-11 shrink-0 rounded-full bg-cream/10 grid place-items-center"><i data-lucide="phone" class="w-5 h-5 text-powder"></i></span>
+            <div><p class="text-sm uppercase tracking-widest text-cream/50">Телефон</p><p class="mt-1 text-lg">+7 (900) 123-45-67</p></div>
+          </div>
+        </div>
+
+        <a href="tel:+79001234567" class="btn-fill mt-10 inline-flex items-center gap-2 rounded-full bg-cream px-7 py-4 text-sm text-ink hover:bg-powder">
+          <i data-lucide="calendar-heart" class="w-4 h-4"></i> Забронировать столик
+        </a>
+      </div>
+
+      <div class="reveal relative rounded-[2rem] overflow-hidden h-[340px] md:h-[440px] border border-cream/10" style="transition-delay:.15s">
+        <img src="https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&w=900&q=80" alt="Карта расположения кофейни" loading="lazy" class="w-full h-full object-cover opacity-70 grayscale" />
+        <div class="absolute inset-0 bg-ink/30"></div>
+        <div class="absolute inset-0 grid place-items-center">
+          <div class="text-center">
+            <span class="floaty mx-auto mb-3 w-14 h-14 rounded-full bg-cream grid place-items-center shadow-xl"><i data-lucide="map-pin" class="w-6 h-6 text-coffee"></i></span>
+            <p class="font-serif text-xl">CraftCoffee</p>
+            <p class="text-sm text-cream/70">ул. Кофейная, 12</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="bg-ink text-cream/70 border-t border-cream/10">
+    <div class="mx-auto max-w-7xl px-6 md:px-10 py-14">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-8">
+        <a href="#top" class="font-serif text-2xl text-cream">Craft<span class="italic text-powder">Coffee</span></a>
+        <ul class="flex flex-wrap gap-x-8 gap-y-3 text-sm">
+          <li><a href="#menu"    class="hover:text-cream transition">Меню</a></li>
+          <li><a href="#about"   class="hover:text-cream transition">О нас</a></li>
+          <li><a href="#reviews" class="hover:text-cream transition">Отзывы</a></li>
+          <li><a href="#gallery" class="hover:text-cream transition">Галерея</a></li>
+          <li><a href="#contact" class="hover:text-cream transition">Контакты</a></li>
+        </ul>
+        <div class="flex items-center gap-4">
+          <a href="#" aria-label="Instagram" class="w-10 h-10 rounded-full border border-cream/15 grid place-items-center hover:bg-cream hover:text-ink transition"><i data-lucide="instagram" class="w-4 h-4"></i></a>
+          <a href="#" aria-label="Telegram"  class="w-10 h-10 rounded-full border border-cream/15 grid place-items-center hover:bg-cream hover:text-ink transition"><i data-lucide="send" class="w-4 h-4"></i></a>
+          <a href="#" aria-label="Map"        class="w-10 h-10 rounded-full border border-cream/15 grid place-items-center hover:bg-cream hover:text-ink transition"><i data-lucide="map" class="w-4 h-4"></i></a>
+        </div>
+      </div>
+      <div class="mt-10 pt-8 border-t border-cream/10 flex flex-col sm:flex-row justify-between gap-3 text-xs text-cream/45">
+        <p>© 2025 CraftCoffee. Сварено с любовью.</p>
+        <p>Спешелти 100% арабика · Церемониальная матча из Киото · Dog friendly</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // 1) Scroll reveal FIRST — independent of any library, with a hard failsafe.
+    (function () {
+      var els = document.querySelectorAll('.reveal');
+      var showAll = function () { els.forEach(function (el) { el.classList.add('in'); }); };
+      try {
+        if ('IntersectionObserver' in window) {
+          var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) {
+              if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+            });
+          }, { threshold: 0.12, rootMargin: '0px 0px -5% 0px' });
+          els.forEach(function (el) { io.observe(el); });
+          // Safety net: if anything is missed, reveal it shortly after load.
+          window.addEventListener('load', function () { setTimeout(showAll, 1500); });
+        } else {
+          showAll();
+        }
+      } catch (err) { showAll(); }
+    })();
+
+    // 2) Mobile menu.
+    try {
+      var burger = document.getElementById('burger');
+      var mobileMenu = document.getElementById('mobileMenu');
+      if (burger && mobileMenu) {
+        burger.addEventListener('click', function () { mobileMenu.classList.toggle('hidden'); });
+        mobileMenu.querySelectorAll('a').forEach(function (a) {
+          a.addEventListener('click', function () { mobileMenu.classList.add('hidden'); });
+        });
+      }
+    } catch (err) {}
+
+    // 3) Sticky-header background on scroll.
+    try {
+      var header = document.querySelector('[data-header]');
+      var onScroll = function () {
+        if (!header) return;
+        if (window.scrollY > 24) header.classList.add('bg-cream/85','backdrop-blur-md','shadow-sm','shadow-ink/5');
+        else header.classList.remove('bg-cream/85','backdrop-blur-md','shadow-sm','shadow-ink/5');
+      };
+      window.addEventListener('scroll', onScroll); onScroll();
+    } catch (err) {}
+
+    // 4) Icons (guarded), so a CDN hiccup can never block the rest of the page.
+    try { if (window.lucide && lucide.createIcons) lucide.createIcons(); } catch (err) {}
+
+    // 5) Graceful image fallback: if a remote photo fails, show an on-brand pastel placeholder.
+    try {
+      var ph = 'data:image/svg+xml,' + encodeURIComponent(
+        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'>" +
+        "<defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>" +
+        "<stop offset='0' stop-color='#F5E6E1'/><stop offset='1' stop-color='#E7D9CE'/></linearGradient></defs>" +
+        "<rect width='400' height='400' fill='url(#g)'/>" +
+        "<g fill='none' stroke='#8C7A6B' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'>" +
+        "<path d='M150 165h80v45a40 40 0 0 1-40 40 40 40 0 0 1-40-40z'/>" +
+        "<path d='M230 178h16a15 15 0 0 1 0 30h-5'/>" +
+        "<path d='M168 138c0-9 7-11 7-20M198 138c0-9 7-11 7-20'/></g>" +
+        "<text x='200' y='300' font-family='Georgia, serif' font-size='24' fill='#8C7A6B' text-anchor='middle'>CraftCoffee</text>" +
+        "</svg>"
+      );
+      document.querySelectorAll('img').forEach(function (img) {
+        img.addEventListener('error', function () {
+          if (img.dataset.ph) return;
+          img.dataset.ph = '1';
+          img.src = ph;
+        });
+        if (img.complete && img.naturalWidth === 0 && img.getAttribute('src') !== ph) {
+          img.dataset.ph = '1';
+          img.src = ph;
+        }
+      });
+    } catch (err) {}
+  </script>
+</body>
+</html>
